@@ -32,7 +32,7 @@ function ToneSelect({ value, options, tones, onChange, disabled }) {
  * The AI's part-by-part findings. Every cell is editable because the CSM's
  * corrections are what feed the retraining pipeline.
  */
-export default function DetectedDamageTable({ rows, onChange, onApproveAll, onExport, selected = [], onSelect, disabled = false, model }) {
+export default function DetectedDamageTable({ rows, onChange, onApproveAll, onExport, selected = [], onSelect, disabled = false }) {
     const update = (key, field) => (value) => onChange(key, field, value);
 
     const totals = rows.reduce(
@@ -190,9 +190,6 @@ export default function DetectedDamageTable({ rows, onChange, onApproveAll, onEx
                 <span>
                     {totals.repair} repair · {totals.replace} replace ·{' '}
                     <span className="font-semibold text-slate-800">₹{formatINR(totals.cost)}</span> total est.
-                </span>
-                <span>
-                    Model <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700">{model ?? '—'}</span>
                 </span>
             </footer>
         </section>

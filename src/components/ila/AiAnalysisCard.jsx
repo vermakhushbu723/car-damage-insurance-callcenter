@@ -38,7 +38,6 @@ export default function AiAnalysisCard({ images = [], rows = [], activeKey, ai, 
                     <h3 className="mb-0 text-[13px] font-bold text-[#1450d8]">AI Analysis</h3>
                     <p className="mb-0 text-[11px] text-slate-500">
                         {active ? `Survey Images - ${active.name}` : 'No vehicle photos yet'}
-                        {ai?.model ? ` · Model ${ai.model}` : ''}
                     </p>
                 </div>
 

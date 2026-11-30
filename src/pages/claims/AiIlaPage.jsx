@@ -67,7 +67,7 @@ export default function AiIlaPage() {
 
     // Gemini works in the background (202 + status running); the AI service answers at once.
     const runAi = () =>
-        call('run', () => api.post(`${base}/run`), (n) => (n?.ai?.status === 'running' ? 'Gemini is checking the photos...' : `AI found ${n.rows.length} damage(s)`)).then(() => reloadClaim());
+        call('run', () => api.post(`${base}/run`), (n) => (n?.ai?.status === 'running' ? 'AI is checking your vehicle photos...' : `AI found ${n.rows.length} damage(s)`)).then(() => reloadClaim());
     const aiRunning = data?.ai?.status === 'running';
 
     // Opened right after Claim Details was saved: start the AI by itself (once)
@@ -88,7 +88,7 @@ export default function AiIlaPage() {
                 .then((next) => {
                     apply(next);
                     if (next.ai.status === 'done') {
-                        message.success(`Gemini found ${next.rows.length} damage(s) -- the assessment is drafted from them`);
+                        message.success(`AI found ${next.rows.length} damaged part(s) -- the assessment is ready below`);
                         reloadClaim();
                     }
                 })
@@ -209,13 +209,24 @@ export default function AiIlaPage() {
                     ) : data.ai.status === 'failed' ? (
                         <p className="mb-0 rounded-lg bg-red-50 px-4 py-2 text-[11.5px] text-red-600">Last AI run failed: {data.ai.error}</p>
                     ) : aiRunning ? (
-                        <p className="mb-0 flex items-center gap-2 rounded-lg bg-blue-50 px-4 py-2 text-[11.5px] text-blue-700">
-                            <Spin size="small" /> {data.ai.engine || 'AI'} is checking the DMS photos ({data.ai.progress?.done ?? 0} of {data.ai.progress?.photos ?? data.images.length}) -- the damage rows and the assessment
-                            draft appear here when it is done.
-                        </p>
-                    ) : data.ai.engine ? (
-                        <p className="mb-0 rounded-lg bg-slate-50 px-4 py-2 text-[11px] text-slate-500">
-                            Flow: Documents DMS photos → {data.ai.engine} (damage highlights in the DMS) → AI ILA rows → Assessment (Handler ILA)
+                        (() => {
+                            const done = data.ai.progress?.done ?? 0;
+                            const total = data.ai.progress?.photos ?? data.images.length;
+                            return (
+                                <div className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3">
+                                    <p className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold text-blue-800">
+                                        <Spin size="small" /> AI is checking your vehicle photos -- {done} of {total} done
+                                    </p>
+                                    <div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
+                                        <div className="h-2 rounded-full bg-[#1450d8] transition-all" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
+                                    </div>
+                                    <p className="mt-1.5 mb-0 text-[11px] text-blue-700">The damaged parts and their assessment will appear below when it is done.</p>
+                                </div>
+                            );
+                        })()
+                    ) : data.ai.unchecked ? (
+                        <p className="mb-0 rounded-lg bg-amber-50 px-4 py-2 text-[11.5px] text-amber-800">
+                            {data.ai.unchecked} photo{data.ai.unchecked > 1 ? 's' : ''} could not be checked (AI limit reached). Tap <b>Re-run AI</b> in a minute to check {data.ai.unchecked > 1 ? 'them' : 'it'} -- photos already checked are kept.
                         </p>
                     ) : null}
 
@@ -236,7 +247,6 @@ export default function AiIlaPage() {
 
                     <DetectedDamageTable
                         rows={data.rows}
-                        model={data.ai.model}
                         disabled={!canEdit}
                         selected={selected}
                         onSelect={setSelected}

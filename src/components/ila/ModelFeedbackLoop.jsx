@@ -33,7 +33,7 @@ export default function ModelFeedbackLoop({ steps = [], stats = [], pipeline = {
                         <span className={cn('h-2 w-2 rounded-full', pipeline.healthy ? 'bg-emerald-500' : 'bg-amber-500')} /> {pipeline.label}
                     </span>
                     <span className="rounded-md border border-slate-200 px-2 py-0.5 text-[10.5px] text-slate-500">
-                        {pipeline.version}
+                        {/* model name is not shown to users */}
                     </span>
                 </div>
             </header>
