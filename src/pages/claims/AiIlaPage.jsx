@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { App, Form, Input, InputNumber, Modal, Select, Spin } from 'antd';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { ACTION_OPTIONS, DAMAGE_TYPE_OPTIONS, SEVERITY_OPTIONS, formatINR } from '../../data/ilaData.js';
 import ClaimShell from '../../components/claim/ClaimShell.jsx';
@@ -69,6 +69,16 @@ export default function AiIlaPage() {
     const runAi = () =>
         call('run', () => api.post(`${base}/run`), (n) => (n?.ai?.status === 'running' ? 'Gemini is checking the photos...' : `AI found ${n.rows.length} damage(s)`)).then(() => reloadClaim());
     const aiRunning = data?.ai?.status === 'running';
+
+    // Opened right after Claim Details was saved: start the AI by itself (once)
+    // when it has not run yet and the DMS has vehicle photos.
+    const location = useLocation();
+    const autoRan = useRef(false);
+    useEffect(() => {
+        if (autoRan.current || !location.state?.fromDetails || !data) return;
+        autoRan.current = true;
+        if (data.ai.status === 'not-run' && data.ai.configured && data.images.length > 0 && canEdit) runAi();
+    }, [data, location.state, canEdit]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // While Gemini is checking the photos, reload every few seconds; when it is done the rows appear.
     useEffect(() => {

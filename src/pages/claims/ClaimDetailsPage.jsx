@@ -101,8 +101,9 @@ export default function ClaimDetailsPage() {
             setValues(toForm(res.values));
             setClaim(res.claim);
             if (complete) {
-                message.success('Claim details completed');
-                navigate(ROUTES.aiIla);
+                message.success('Claim details saved -- opening AI ILA');
+                // AI ILA starts the damage check by itself when it has not run yet.
+                navigate(ROUTES.aiIla, { state: { fromDetails: true } });
             } else message.success('Claim details saved');
         } catch (err) {
             message.error(errText(err));
@@ -182,7 +183,8 @@ export default function ClaimDetailsPage() {
                     )}
 
                     <div className="mt-5 flex justify-center">
-                        <Button type="primary" size="large" className="!px-10" loading={busy === 'save'} disabled={!canEdit} onClick={() => save(false)}>
+                        {/* Submit = save + complete Claim Details + open AI ILA (no separate Next). */}
+                        <Button type="primary" size="large" className="!px-10" loading={busy === 'save' || busy === 'next'} disabled={!canEdit} onClick={() => save(true)}>
                             Submit
                         </Button>
                     </div>
