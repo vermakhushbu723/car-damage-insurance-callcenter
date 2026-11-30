@@ -1,5 +1,5 @@
 import { AutoComplete, Checkbox, DatePicker, Input, Radio, Select, TimePicker } from 'antd';
-import { FileTextOutlined, SearchOutlined } from '@ant-design/icons';
+import { DownOutlined, FileTextOutlined, SearchOutlined } from '@ant-design/icons';
 
 import { fileUrl } from '../../api/client.js';
 import { fileSize } from '../../utils/format.js';
@@ -8,6 +8,30 @@ import { INDIA_STATES, citiesOf, PIN_RE, pinInput } from '../../data/indiaLocati
 const STATE_OPTIONS = INDIA_STATES.map((s) => ({ label: s, value: s }));
 
 const { TextArea } = Input;
+
+/**
+ * Dropdown that can also be edited: pick an option, then change the text or
+ * type a value that is not in the list. While typing, the list is filtered;
+ * when the text is one of the options the whole list is shown again.
+ */
+function EditableSelect({ value, options = [], onChange, placeholder, disabled }) {
+    const text = value === undefined || value === null ? '' : String(value);
+    const low = text.trim().toLowerCase();
+    const exact = options.some((o) => String(o.value).toLowerCase() === low);
+    const shown = !low || exact ? options : options.filter((o) => String(o.label ?? o.value).toLowerCase().includes(low));
+    return (
+        <AutoComplete
+            className="w-full"
+            value={text || undefined}
+            options={shown.map((o) => ({ value: String(o.value), label: o.label ?? String(o.value) }))}
+            onChange={(v) => onChange(v ?? '')}
+            disabled={disabled}
+            popupMatchSelectWidth
+        >
+            <Input placeholder={placeholder} allowClear suffix={<DownOutlined className="text-[11px] text-slate-400" />} />
+        </AutoComplete>
+    );
+}
 
 /** Blue field caption shared by every control. */
 function FieldLabel({ children }) {
@@ -61,17 +85,7 @@ export default function DynamicField({ field, value, onChange, values, documents
     const control = (() => {
         switch (field.type) {
             case 'state':
-                return (
-                    <Select
-                        {...common}
-                        value={value || undefined}
-                        options={STATE_OPTIONS}
-                        onChange={handle}
-                        allowClear
-                        showSearch={{ optionFilterProp: 'label' }}
-                        placeholder={placeholderFor(field)}
-                    />
-                );
+                return <EditableSelect value={value} options={STATE_OPTIONS} onChange={handle} placeholder={placeholderFor(field)} disabled={field.disabled} />;
             case 'city': {
                 // That state's cities; a city not in the list can still be typed.
                 const state = values?.[field.stateField];
@@ -106,15 +120,8 @@ export default function DynamicField({ field, value, onChange, values, documents
                 );
             }
             case 'select':
-                return (
-                    <Select
-                        {...common}
-                        value={value || undefined}
-                        options={field.options}
-                        onChange={handle}
-                        allowClear
-                    />
-                );
+                // Editable: pick from the list, then change it or type your own.
+                return <EditableSelect value={value} options={field.options} onChange={handle} placeholder={placeholderFor(field)} disabled={field.disabled} />;
             case 'date':
                 return <DatePicker {...common} value={value || null} format="DD MMM YYYY" onChange={handle} />;
             case 'time':

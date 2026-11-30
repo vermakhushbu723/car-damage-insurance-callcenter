@@ -8,6 +8,8 @@
  *        | state (all States/UTs) | city (cities of `stateField`, typing allowed) | pincode (typed, 6 digits)
  */
 
+import { INSURERS } from '../data/insurers.js';
+
 const opts = (...labels) => labels.map((label) => ({ label, value: label }));
 
 export const YES_NO = opts('Yes', 'No');
@@ -76,10 +78,10 @@ export const INTIMATION_LEFT_SECTIONS = [
                 name: 'insurerName',
                 label: 'Insurer Name',
                 type: 'select',
-                placeholder: 'Demo Insurance Co',
-                options: opts('Demo Insurance Co', 'ICICI Lombard', 'HDFC Ergo', 'Bajaj Allianz'),
+                // Picking one fills Insurer Code (see IntimationPage handleChange).
+                options: opts(...INSURERS.map((i) => i.name)),
             },
-            { name: 'insurerCode', label: 'Insurer Code', type: 'text', placeholder: 'DEMO123' },
+            { name: 'insurerCode', label: 'Insurer Code', type: 'text' },
             { name: 'policyNumber', label: 'Policy Number', type: 'text', placeholder: '1234567891012' },
             {
                 name: 'policyType',

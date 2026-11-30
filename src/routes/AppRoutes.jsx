@@ -19,6 +19,8 @@ import CommunicationHistoryPage from '../pages/communication/CommunicationHistor
 import PlaceholderPage from '../pages/placeholders/PlaceholderPage.jsx';
 import NoAccess from '../pages/placeholders/NoAccess.jsx';
 import LoginPage from '../pages/auth/LoginPage.jsx';
+import SelectRolePage from '../pages/auth/SelectRolePage.jsx';
+import { isRoleChosen } from '../auth/session.js';
 import { useAppState } from '../context/AppContext.jsx';
 import { flattenNav } from '../constants/navigation.js';
 import { NM_ROUTES, isApprover, isClaimHandler, isNationalManager } from '../constants/nationalManager.js';
@@ -86,6 +88,15 @@ function RequireAuth({ children }) {
     const { user } = useAppState();
     const location = useLocation();
     if (!user || user.mustChangePassword) return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
+    // No role opens by itself after sign-in: pick one first.
+    if (!isRoleChosen()) return <Navigate to={ROUTES.selectRole} replace />;
+    return children;
+}
+
+/** Signed in (role not chosen yet is fine): the role page. */
+function RequireSignedIn({ children }) {
+    const { user } = useAppState();
+    if (!user || user.mustChangePassword) return <Navigate to="/login" replace />;
     return children;
 }
 
@@ -107,6 +118,7 @@ export default function AppRoutes() {
     return (
         <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path={ROUTES.selectRole} element={<RequireSignedIn><SelectRolePage /></RequireSignedIn>} />
             <Route
                 element={
                     <RequireAuth>

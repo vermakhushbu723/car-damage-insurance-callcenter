@@ -9,6 +9,7 @@ import {
     INTIMATION_RIGHT_SECTIONS,
 } from '../../config/intimationForm.js';
 import ClaimShell, { ViewOnlyNote } from '../../components/claim/ClaimShell.jsx';
+import { insurerCodeOf } from '../../data/insurers.js';
 import FormSection from '../../components/intimation/FormSection.jsx';
 import DynamicField from '../../components/intimation/DynamicField.jsx';
 import LinkSection from '../../components/intimation/LinkSection.jsx';
@@ -92,6 +93,11 @@ export default function IntimationPage() {
 
     const handleChange = (name, value) => setValues((prev) => {
         const next = { ...prev, [name]: value };
+        // Insurer picked from the list -> its code; a typed name leaves the code as it is.
+        if (name === 'insurerName') {
+            const code = insurerCodeOf(value);
+            if (code) next.insurerCode = code;
+        }
         const m = /^(incident|workshop)State$/.exec(name);
         if (m && prev[name] !== value) {
             next[`${m[1]}City`] = undefined;

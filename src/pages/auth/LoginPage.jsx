@@ -5,7 +5,7 @@ import { LockOutlined, ReloadOutlined, UserOutlined } from '@ant-design/icons';
 
 import loginImage from '../../assets/images/loginHero.jpg';
 import ibimaLogo from '../../assets/images/ibimaLogo.png';
-import { changePassword, getUser, login, logout, signIn } from '../../auth/session.js';
+import { changePassword, getUser, isRoleChosen, login, logout, signIn } from '../../auth/session.js';
 import { landingForUser } from '../../constants/nationalManager.js';
 import ROUTES from '../../constants/routes.js';
 import { AT_COMMON_LOGIN, ON_SITE, goToRole, loginUrl } from '../../portal.js';
@@ -55,8 +55,9 @@ export default function LoginPage() {
      */
     const enter = () => {
         const u = getUser();
-        if (AT_COMMON_LOGIN) return goToRole(navigate, { role: u.roleKey, id: u.id }, landingForUser(u));
-        navigate(target, { replace: true });
+        // No role opens by itself: the role page first.
+        if (AT_COMMON_LOGIN) return goToRole(navigate, { role: u.roleKey, id: u.id }, ROUTES.selectRole);
+        navigate(isRoleChosen() ? target : ROUTES.selectRole, { replace: true });
         return undefined;
     };
 
@@ -69,8 +70,9 @@ export default function LoginPage() {
             return;
         }
         if (u && !u.mustChangePassword) {
-            if (AT_COMMON_LOGIN) goToRole(navigate, { role: u.roleKey, id: u.id }, landingForUser(u));
-            else navigate(target, { replace: true });
+            const where = isRoleChosen() ? landingForUser(u) : ROUTES.selectRole;
+            if (AT_COMMON_LOGIN) goToRole(navigate, { role: u.roleKey, id: u.id }, where);
+            else navigate(isRoleChosen() ? target : ROUTES.selectRole, { replace: true });
         }
         else if (new URLSearchParams(location.search).get('expired')) setError('Your session has ended. Please sign in again.');
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -102,7 +104,7 @@ export default function LoginPage() {
                 setMustChange(true);
                 return undefined;
             }
-            message.success(`Welcome, ${user.name} · ${user.roleName}`);
+            message.success(`Welcome, ${user.name}`);
             enter();
         } catch (err) {
             setError(err.message);

@@ -1,6 +1,7 @@
 /** Every path in the app lives here so links never go stale. */
 export const ROUTES = {
     dashboard: '/',
+    selectRole: '/select-role',
     analytics: '/dashboard/analytics',
 
     // My Claims (same lists as the dashboard KPI tiles)
