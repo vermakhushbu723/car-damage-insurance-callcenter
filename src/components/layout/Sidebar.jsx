@@ -69,7 +69,7 @@ export default function Sidebar({ onNavigate, onClose, collapsed = false }) {
                 aria-label="IBima Assist home"
             >
                 {collapsed ? (
-                    <Logo height={30} className="max-w-[48px] object-contain object-left" />
+                    <Logo icon height={34} />
                 ) : (
                     <Logo height={40} />
                 )}

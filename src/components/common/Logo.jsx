@@ -1,5 +1,6 @@
 import cn from '../../utils/cn.js';
 import ibimaLogo from '../../assets/images/ibimaLogo.png';
+import ibimaIcon from '../../assets/images/ibimaIcon.png';
 
 /** Shield mark on its own – used on the letter preview and small spots. */
 export function LogoMark({ className = '' }) {
@@ -18,6 +19,6 @@ export function LogoMark({ className = '' }) {
 }
 
 /** The IBima Assist logo of the website (same image on every panel). */
-export default function Logo({ className = '', height = 34 }) {
-    return <img src={ibimaLogo} alt="IBima Assist" className={cn('block w-auto', className)} style={{ height }} />;
+export default function Logo({ className = '', height = 34, icon = false }) {
+    return <img src={icon ? ibimaIcon : ibimaLogo} alt="IBima Assist" className={cn('block w-auto', className)} style={{ height }} />;
 }

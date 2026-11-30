@@ -62,7 +62,13 @@ export default function ClaimDetailsPage() {
         const next = CLAIM_DETAIL_TABS[tabIndex + delta];
         if (next) setTab(next.key);
     };
-    const handleChange = (name, value) => setValues((prev) => ({ ...prev, [name]: value }));
+    const handleChange = (name, value) =>
+        setValues((prev) => {
+            const next = { ...prev, [name]: value };
+            // Policy Start Date -> Expiry Date one year later (365 days: 01 Jan -> 31 Dec).
+            if (name === 'policyStartDate' && value && dayjs.isDayjs(value)) next.policyExpiryDate = value.add(1, 'year').subtract(1, 'day');
+            return next;
+        });
     // Claim Details completed (Next) = view only.
     const completed = stepDone(claim, 'claim-details');
     const canEdit = can(MODULES.details, 'edit') && claim?.status !== 'Draft' && !completed;

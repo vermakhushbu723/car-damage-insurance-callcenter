@@ -93,6 +93,8 @@ export default function IntimationPage() {
 
     const handleChange = (name, value) => setValues((prev) => {
         const next = { ...prev, [name]: value };
+        // Policy Start Date -> End Date one year later (365 days: 01 Jan -> 31 Dec).
+        if (name === 'policyStartDate' && value && dayjs.isDayjs(value)) next.policyEndDate = value.add(1, 'year').subtract(1, 'day');
         // Insurer picked from the list -> its code; a typed name leaves the code as it is.
         if (name === 'insurerName') {
             const code = insurerCodeOf(value);

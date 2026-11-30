@@ -53,7 +53,7 @@ export const INTIMATION_LEFT_SECTIONS = [
         title: 'Caller Details',
         fields: [
             { name: 'callerName', label: 'Caller Name', type: 'text', placeholder: 'Amit Verma' },
-            { name: 'callerContact', label: 'Contact Number', type: 'text', placeholder: '+91 1234567890' },
+            { name: 'callerContact', label: 'Contact Number', type: 'mobile' },
             {
                 name: 'relationshipWithInsured',
                 label: 'Relationship With Insured',
@@ -91,7 +91,8 @@ export const INTIMATION_LEFT_SECTIONS = [
                 options: opts('Comprehensive', 'Stand Alone OD', 'TP Only'),
             },
             { name: 'policyStartDate', label: 'Policy Start Date', type: 'date', placeholder: '15 March 2025' },
-            { name: 'policyEndDate', label: 'Policy End Date', type: 'date', placeholder: '14 Mar 2026' },
+            // filled from Policy Start Date (+1 year, 365 days); can be changed
+            { name: 'policyEndDate', label: 'Policy End Date', type: 'date' },
             {
                 name: 'policyIssueBranch',
                 label: 'Policy Issue Branch',
@@ -155,7 +156,7 @@ export const INTIMATION_LEFT_SECTIONS = [
             { name: 'engineNo', label: 'Engine No', type: 'text', placeholder: '78GLA25897GH' },
             { name: 'chassisNumber', label: 'Chassis Number', type: 'text', placeholder: '78GLA25897GH' },
             { name: 'colour', label: 'Colour', type: 'text', placeholder: 'Pearl Arctic White' },
-            { name: 'manufacturingYear', label: 'Manufacturing Year', type: 'date', placeholder: '2026' },
+            { name: 'manufacturingYear', label: 'Manufacturing Year', type: 'year' },
         ],
     },
     {
@@ -209,7 +210,7 @@ export const INTIMATION_RIGHT_SECTIONS = [
         title: 'Insured Details',
         fields: [
             { name: 'insuredName', label: 'Insured Name', type: 'text', placeholder: 'Amit Verma' },
-            { name: 'insuredContact', label: 'Contact Number', type: 'text', placeholder: '+91 1234567890' },
+            { name: 'insuredContact', label: 'Contact Number', type: 'mobile' },
             { name: 'insuredEmail', label: 'Email ID', type: 'text', placeholder: 'Amitverma07@Gmail.Com' },
             { name: 'insuredAddress', label: 'Address', type: 'textarea', placeholder: 'Full Address', rows: 3 },
             {
@@ -257,8 +258,7 @@ export const INTIMATION_RIGHT_SECTIONS = [
             {
                 name: 'workshopContactNumber',
                 label: 'Workshop Contact Number',
-                type: 'text',
-                placeholder: '+91 1234567890',
+                type: 'mobile',
             },
             {
                 name: 'workshopAddress',

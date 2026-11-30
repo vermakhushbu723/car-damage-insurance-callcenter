@@ -1,6 +1,8 @@
 import { AutoComplete, Checkbox, DatePicker, Input, Radio, Select, TimePicker } from 'antd';
 import { DownOutlined, FileTextOutlined, SearchOutlined } from '@ant-design/icons';
 
+import dayjs from 'dayjs';
+
 import { fileUrl } from '../../api/client.js';
 import { fileSize } from '../../utils/format.js';
 import { INDIA_STATES, citiesOf, PIN_RE, pinInput } from '../../data/indiaLocations.js';
@@ -124,6 +126,41 @@ export default function DynamicField({ field, value, onChange, values, documents
                 return <EditableSelect value={value} options={field.options} onChange={handle} placeholder={placeholderFor(field)} disabled={field.disabled} />;
             case 'date':
                 return <DatePicker {...common} value={value || null} format="DD MMM YYYY" onChange={handle} />;
+            case 'year': {
+                // Year only, kept as "2021" (older values may be a full date).
+                const y = value ? dayjs(/^\d{4}$/.test(String(value)) ? `${value}-07-01` : value) : null;
+                return (
+                    <DatePicker
+                        {...common}
+                        picker="year"
+                        format="YYYY"
+                        placeholder="Select Year"
+                        value={y && y.isValid() ? y : null}
+                        disabledDate={(d) => d.year() > dayjs().year()}
+                        onChange={(d) => handle(d ? d.format('YYYY') : '')}
+                    />
+                );
+            }
+            case 'mobile': {
+                // Indian mobile: exactly 10 digits (the +91 is shown, not typed).
+                const digits = String(value ?? '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').slice(0, 10);
+                const bad = digits.length > 0 && digits.length !== 10;
+                return (
+                    <>
+                        <Input
+                            {...common}
+                            prefix={<span className="text-slate-500">+91</span>}
+                            inputMode="numeric"
+                            maxLength={10}
+                            value={digits}
+                            status={bad ? 'error' : undefined}
+                            placeholder={INSTRUCTION.test(field.placeholder || '') ? field.placeholder : 'Enter 10-digit mobile number'}
+                            onChange={(event) => handle(event.target.value.replace(/\D/g, '').slice(0, 10))}
+                        />
+                        {bad ? <span className="mt-0.5 block text-[10.5px] text-red-500">Enter a valid 10-digit mobile number</span> : null}
+                    </>
+                );
+            }
             case 'time':
                 return <TimePicker {...common} value={value || null} format="hh:mm A" use12Hours onChange={handle} />;
             case 'textarea':
