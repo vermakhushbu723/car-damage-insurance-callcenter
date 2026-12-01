@@ -60,7 +60,7 @@ export const TABLE_TONES = {
 };
 
 /** Colours of the insight donuts (values come from GET /claims/:id/ai-ila). */
-export const DONUT_TONES = { confidence: '#1450d8', 'damage-score': '#f59e0b', fraud: '#ef4444', images: '#10b981' };
+export const DONUT_TONES = { confidence: '#1450d8', 'damage-score': '#f59e0b', fraud: '#ef4444', images: '#10b981', 'image-quality': '#16a34a' };
 
 export const TOOLKIT_ACTIONS = [
     { key: 'add-damage', label: 'Add Damages', icon: 'plus' },

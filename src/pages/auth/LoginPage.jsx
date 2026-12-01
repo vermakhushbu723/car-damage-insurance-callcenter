@@ -47,7 +47,6 @@ export default function LoginPage() {
     const [confirm, setConfirm] = useState('');
 
 
-    const target = location.state?.from ?? ROUTES.dashboard;
 
     /**
      * Signed in: straight to the dashboard of the user's first (primary) role.
@@ -57,7 +56,7 @@ export default function LoginPage() {
         const u = getUser();
         // No role opens by itself: the role page first.
         if (AT_COMMON_LOGIN) return goToRole(navigate, { role: u.roleKey, id: u.id }, ROUTES.selectRole);
-        navigate(isRoleChosen() ? target : ROUTES.selectRole, { replace: true });
+        navigate(isRoleChosen() ? landingForUser(u) : ROUTES.selectRole, { replace: true });
         return undefined;
     };
 
@@ -72,7 +71,7 @@ export default function LoginPage() {
         if (u && !u.mustChangePassword) {
             const where = isRoleChosen() ? landingForUser(u) : ROUTES.selectRole;
             if (AT_COMMON_LOGIN) goToRole(navigate, { role: u.roleKey, id: u.id }, where);
-            else navigate(isRoleChosen() ? target : ROUTES.selectRole, { replace: true });
+            else navigate(where, { replace: true });
         }
         else if (new URLSearchParams(location.search).get('expired')) setError('Your session has ended. Please sign in again.');
     }, []); // eslint-disable-line react-hooks/exhaustive-deps

@@ -12,6 +12,12 @@ import cn from '../../utils/cn.js';
  * damage boxes on top. The Damage toggle shows only Repair / Replace boxes
  * (None hides them; click the active one again to show all).
  */
+/** Figma: damaged areas filled in the Damage toggle's colours -- Repair orange, Replace red. */
+const ACTION_TONES = {
+    Repair: { stroke: '#f97316', fill: 'rgba(249, 115, 22, 0.55)' },
+    Replace: { stroke: '#ef4444', fill: 'rgba(239, 68, 68, 0.55)' },
+};
+
 export default function AiAnalysisCard({ images = [], rows = [], activeKey, ai, canRun, running, onRun }) {
     const [mode, setMode] = useState(null);
     const [zoom, setZoom] = useState(1);
@@ -72,7 +78,7 @@ export default function AiAnalysisCard({ images = [], rows = [], activeKey, ai, 
                     <div className="absolute inset-0 transition-transform" style={{ transform: `scale(${zoom}) rotate(${rotate}deg)` }}>
                         <img src={fileUrl(active.url)} alt={active.name} className="h-full w-full object-fill" />
                         {overlays.map((row, i) => {
-                            const tone = SEVERITY_TONES[row.severity.toLowerCase()] ?? SEVERITY_TONES.minor;
+                            const tone = ACTION_TONES[row.action] ?? SEVERITY_TONES[row.severity.toLowerCase()] ?? SEVERITY_TONES.minor;
                             return (
                                 <div
                                     key={row.id}

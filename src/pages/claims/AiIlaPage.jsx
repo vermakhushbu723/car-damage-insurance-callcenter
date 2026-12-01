@@ -231,19 +231,21 @@ export default function AiIlaPage() {
                     ) : null}
 
                     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
-                        <AiAnalysisCard
-                            images={data.images}
-                            rows={data.rows}
-                            activeKey={activeImage}
-                            ai={data.ai}
-                            canRun={canEdit && data.ai.configured && data.images.length > 0}
-                            running={busy === 'run' || aiRunning}
-                            onRun={runAi}
-                        />
+                        {/* Figma: the photo with the AI's damage marks, the photo strip right under it. */}
+                        <div className="flex min-w-0 flex-col gap-3">
+                            <AiAnalysisCard
+                                images={data.images}
+                                rows={data.rows}
+                                activeKey={activeImage}
+                                ai={data.ai}
+                                canRun={canEdit && data.ai.configured && data.images.length > 0}
+                                running={busy === 'run' || aiRunning}
+                                onRun={runAi}
+                            />
+                            <SurveyThumbnails images={data.images} activeKey={activeImage} onSelect={setActiveImage} />
+                        </div>
                         <AiInsightsCard donuts={data.insights.donuts} rows={data.insights.rows} />
                     </div>
-
-                    <SurveyThumbnails images={data.images} activeKey={activeImage} onSelect={setActiveImage} />
 
                     <DetectedDamageTable
                         rows={data.rows}

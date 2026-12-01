@@ -4,20 +4,13 @@ import {
     AlertOutlined,
     AppstoreOutlined,
     AuditOutlined,
-    CheckOutlined,
     ClockCircleOutlined,
     CopyOutlined,
-    CreditCardOutlined,
     DollarOutlined,
     EnvironmentOutlined,
     FileTextOutlined,
     LinkOutlined,
-    SafetyOutlined,
-    SearchOutlined,
     ShopOutlined,
-    ThunderboltOutlined,
-    UserOutlined,
-    WalletOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
@@ -29,6 +22,7 @@ import { MODULES } from '../../constants/navigation.js';
 import { errText, fmtDate, fmtDateTime, fmtShort, formatINR } from '../../utils/format.js';
 import cn from '../../utils/cn.js';
 import ClaimPicker from './ClaimPicker.jsx';
+import StageIcon from './StageIcon.jsx';
 
 const META_ICONS = {
     clock: ClockCircleOutlined,
@@ -37,17 +31,6 @@ const META_ICONS = {
     pin: EnvironmentOutlined,
     alert: AlertOutlined,
     rupee: DollarOutlined,
-};
-
-const STAGE_ICONS = {
-    check: CheckOutlined,
-    user: UserOutlined,
-    search: SearchOutlined,
-    file: FileTextOutlined,
-    sparkle: ThunderboltOutlined,
-    shield: SafetyOutlined,
-    wallet: WalletOutlined,
-    card: CreditCardOutlined,
 };
 
 const ACTION_ICONS = {
@@ -224,7 +207,6 @@ function ClaimStageTracker({ claim }) {
                     const isDone = !!state?.done;
                     const current = currentKey === item.key;
                     const filled = item.always || isDone || current;
-                    const Icon = STAGE_ICONS[item.icon] || FileTextOutlined;
                     const route = item.always ? (dmsAllowed ? ROUTES.documentsDms : null) : isDone || current ? STAGE_ROUTES[item.key] : null;
                     return (
                         <div key={item.key} className="flex flex-1 items-start last:flex-none">
@@ -243,7 +225,7 @@ function ClaimStageTracker({ claim }) {
                                         route && 'hover:opacity-90'
                                     )}
                                 >
-                                    {isDone && !item.always ? <CheckOutlined /> : <Icon />}
+                                    <StageIcon stage={item.key} />
                                 </span>
                                 <span className={cn('text-[12px] font-medium leading-tight', filled ? 'text-[#1450d8]' : 'text-[#1450d8]/70')}>{item.label}</span>
                             </button>
