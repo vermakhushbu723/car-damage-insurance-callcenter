@@ -33,7 +33,8 @@ import NmSearchClaimsPage from '../pages/national/NmSearchClaimsPage.jsx';
 import NmClaimProcessPage from '../pages/national/NmClaimProcessPage.jsx';
 import { NmBranchesPage, NmRolesPage, NmSurveyorsPage, NmUsersPage } from '../pages/national/NmManagementPages.jsx';
 import NmWorkshopPage from '../pages/national/NmWorkshopPage.jsx';
-import { NmAuditPage, NmFraudPage, NmTatMonitorPage } from '../pages/national/NmReportsPages.jsx';
+import { NmAuditPage, NmTatMonitorPage } from '../pages/national/NmReportsPages.jsx';
+import { NmFraudPage } from '../pages/national/NmFraudPage.jsx';
 import NmSystemPage from '../pages/national/NmSystemPage.jsx';
 import ROUTES from '../constants/routes.js';
 

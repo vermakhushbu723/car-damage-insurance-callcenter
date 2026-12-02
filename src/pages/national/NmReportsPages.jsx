@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { App, DatePicker } from 'antd';
-import { DownloadOutlined } from '@ant-design/icons';
 
 import Pager from '../../components/common/Pager.jsx';
 import {
@@ -16,27 +15,16 @@ import {
     NmSelect,
     NmTable,
     NmTitle,
-    OnOff,
     StatusPill,
-    Tabs,
 } from '../../components/national/NmUi.jsx';
 import {
     AUDIT_BY_MODULE,
     AUDIT_KPIS,
     AUDIT_ROWS,
-    FRAUD_KPIS,
-    FRAUD_RULES,
-    OPEN_TRIGGERS,
-    ROUTING_MATRIX,
-    RULE_DESIGN,
-    SAFEGUARDS,
     SECURITY_SUMMARY,
     TAT_BREACH_CHART,
     TAT_ROWS,
-    TRIGGER_HISTORY,
 } from '../../data/nationalManagerData.js';
-
-const NOT_CONNECTED = 'Not connected to the backend yet: this change was not saved.';
 
 /** TAT Monitor: Figma has the rail entry but no frame, so this reuses the TAT Breach chart. */
 export function NmTatMonitorPage() {
@@ -60,190 +48,6 @@ export function NmTatMonitorPage() {
                     />
                 </Card>
             </div>
-        </div>
-    );
-}
-
-function RoutingTab() {
-    const { message } = App.useApp();
-    const [active, setActive] = useState(() => Object.fromEntries(ROUTING_MATRIX.map((r) => [r.id, true])));
-    const [guards, setGuards] = useState(() => Object.fromEntries(SAFEGUARDS.map((s) => [s, true])));
-    return (
-        <>
-            <div className="mb-3 flex justify-end gap-2">
-                <NmButton className="w-24" onClick={() => message.info(NOT_CONNECTED)}>
-                    Edit
-                </NmButton>
-                <NmButton className="w-24" onClick={() => message.info(NOT_CONNECTED)}>
-                    Save
-                </NmButton>
-            </div>
-            <div className="mb-3 grid grid-cols-2 gap-2 xl:grid-cols-5">
-                {FRAUD_KPIS.map((k) => (
-                    <KpiCard
-                        key={k.title}
-                        {...k}
-                        footer={<span className="text-[11.5px] font-medium text-[#0b4fc9]">View/Configuration</span>}
-                    />
-                ))}
-            </div>
-            <Card title="Routing Matrix" className="overflow-hidden">
-                <NmTable
-                    rows={ROUTING_MATRIX}
-                    columns={[
-                        { key: 'severity', title: 'Severity' },
-                        { key: 'score', title: 'Score' },
-                        { key: 'action', title: 'Action' },
-                        { key: 'recipient', title: 'Recipient' },
-                        { key: 'hold', title: 'Hold' },
-                        {
-                            key: 'active',
-                            title: 'Active',
-                            render: (r) => <OnOff label={`${r.severity} active`} checked={active[r.id]} onChange={(v) => setActive((a) => ({ ...a, [r.id]: v }))} />,
-                        },
-                    ]}
-                />
-            </Card>
-            <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                <Card title="Open Trigger Queue" className="bg-[#f4f4f6] pb-3">
-                    <ul className="m-0 list-none px-4 p-0">
-                        {OPEN_TRIGGERS.map((t) => (
-                            <li key={t.claim} className="flex items-center justify-between gap-3 border-b border-slate-300 py-1.5 text-[12px]">
-                                <span>
-                                    <b>{t.claim}</b> &nbsp; {t.trigger}
-                                </span>
-                                <StatusPill value={t.route} tone="red" className="min-w-0 text-[11.5px]" />
-                            </li>
-                        ))}
-                    </ul>
-                </Card>
-                <Card title="Safeguards" className="bg-[#f4f4f6] pb-3">
-                    <ul className="m-0 list-none px-4 p-0">
-                        {SAFEGUARDS.map((s) => (
-                            <li key={s} className="flex items-center justify-between gap-3 border-b border-slate-300 py-2 text-[12px]">
-                                {s}
-                                <OnOff label={s} checked={guards[s]} onChange={(v) => setGuards((g) => ({ ...g, [s]: v }))} />
-                            </li>
-                        ))}
-                    </ul>
-                </Card>
-            </div>
-        </>
-    );
-}
-
-function RulesTab() {
-    const { message } = App.useApp();
-    const [on, setOn] = useState(() => Object.fromEntries(FRAUD_RULES.map((r) => [r.id, true])));
-    return (
-        <>
-            <div className="mb-3 flex justify-end gap-2">
-                <NmButton onClick={() => message.info(NOT_CONNECTED)}>+ Create Trigger</NmButton>
-                <NmButton onClick={() => message.info(NOT_CONNECTED)}>Publish Rules</NmButton>
-            </div>
-            <Card title="Fraud Trigger Rule" className="overflow-hidden">
-                <NmTable
-                    rows={FRAUD_RULES}
-                    minWidth={960}
-                    columns={[
-                        { key: 'rule', title: 'Rule' },
-                        { key: 'stage', title: 'Stage' },
-                        { key: 'severity', title: 'Severity', render: (r) => <StatusPill value={r.severity} /> },
-                        { key: 'score', title: 'Score' },
-                        { key: 'condition', title: 'Condition' },
-                        { key: 'action', title: 'Action' },
-                        { key: 'active', title: 'Active', render: (r) => <OnOff label={`${r.rule} active`} checked={on[r.id]} onChange={(v) => setOn((a) => ({ ...a, [r.id]: v }))} /> },
-                        { key: 'edit', title: '', render: () => <NmButton variant="soft" onClick={() => message.info(NOT_CONNECTED)}>Edit</NmButton> },
-                    ]}
-                />
-            </Card>
-            <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                <Card title="Rules Simulator" className="pb-4">
-                    <div className="grid gap-3 px-4 sm:grid-cols-3">
-                        <FieldLabel label="Claim Amount">
-                            <NmInput defaultValue="75000" />
-                        </FieldLabel>
-                        <FieldLabel label="Prior Claims">
-                            <NmInput defaultValue="3" />
-                        </FieldLabel>
-                        <FieldLabel label="Documents">
-                            <NmSelect value="Duplicate" options={['Duplicate', 'Original']} />
-                        </FieldLabel>
-                    </div>
-                    <div className="px-4 pt-4">
-                        <NmButton onClick={() => message.info('Not connected to the backend yet: the simulation did not run.')}>Run Simulation</NmButton>
-                    </div>
-                </Card>
-                <Card title="Rule Design" className="pb-4">
-                    <ul className="m-0 list-none space-y-2 px-4 p-0">
-                        {RULE_DESIGN.map((r) => (
-                            <li key={r} className="rounded-md border border-slate-200 bg-[#f1f3f6] px-3 py-2.5 text-[11.5px] text-slate-600">
-                                {r}
-                            </li>
-                        ))}
-                    </ul>
-                </Card>
-            </div>
-        </>
-    );
-}
-
-function HistoryTab() {
-    const { message } = App.useApp();
-    const [status, setStatus] = useState('All');
-    const rows = status === 'All' ? TRIGGER_HISTORY : TRIGGER_HISTORY.filter((r) => r.status === status);
-    return (
-        <>
-            <div className="mb-3 flex justify-end">
-                <NmButton onClick={() => message.info('Not connected to the backend yet: nothing was exported.')}>
-                    Export <DownloadOutlined />
-                </NmButton>
-            </div>
-            <div className="mb-3 grid gap-3 rounded-lg border border-slate-200 bg-[#f4f4f6] p-3 md:grid-cols-3">
-                <FieldLabel label="From" required>
-                    <DatePicker className="w-full" format="DD-MM-YYYY" placeholder="Select From Date" />
-                </FieldLabel>
-                <FieldLabel label="To" required>
-                    <DatePicker className="w-full" format="DD-MM-YYYY" placeholder="Select To Date" />
-                </FieldLabel>
-                <FieldLabel label="Status" required>
-                    <NmSelect value={status} onChange={setStatus} options={['All', 'Open', 'Under review', 'Escalated', 'Cleared']} />
-                </FieldLabel>
-            </div>
-            <Card title="Trigger" className="overflow-hidden">
-                <NmTable
-                    rows={rows}
-                    empty="No triggers with this status"
-                    columns={[
-                        { key: 'at', title: 'Date/Time' },
-                        { key: 'claim', title: 'Claim' },
-                        { key: 'trigger', title: 'Trigger' },
-                        { key: 'score', title: 'Score' },
-                        { key: 'route', title: 'Route' },
-                        { key: 'reviewer', title: 'Reviewer' },
-                        { key: 'status', title: 'Status', render: (r) => <StatusPill value={r.status} className="whitespace-nowrap" /> },
-                    ]}
-                />
-            </Card>
-        </>
-    );
-}
-
-const FRAUD_TABS = [
-    { key: 'routing', label: 'Fraud Routing', Tab: RoutingTab },
-    { key: 'rules', label: 'Fraud Trigger Rules', Tab: RulesTab },
-    { key: 'history', label: 'Trigger History', Tab: HistoryTab },
-];
-
-/** Fraud Triggers: the three Figma frames as tabs of the single rail entry. */
-export function NmFraudPage() {
-    const [tab, setTab] = useState(FRAUD_TABS[0].key);
-    const { Tab } = FRAUD_TABS.find((t) => t.key === tab);
-    return (
-        <div>
-            <NmTitle title="Fraud Triggers" sample />
-            <Tabs tabs={FRAUD_TABS} active={tab} onChange={setTab} />
-            <Tab />
         </div>
     );
 }
