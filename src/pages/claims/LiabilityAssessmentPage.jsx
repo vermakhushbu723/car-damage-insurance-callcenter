@@ -53,6 +53,54 @@ function SummaryCard({ table, children }) {
     );
 }
 
+/** A text cell of the parts table: typed in place, saved when the field is left (or Enter). */
+function TextCell({ value, onSave, width = 130, placeholder }) {
+    const [v, setV] = useState(value ?? '');
+    useEffect(() => setV(value ?? ''), [value]);
+    const commit = () => {
+        if ((v ?? '').trim() !== (value ?? '')) onSave(v.trim());
+    };
+    return (
+        <Input
+            size="small"
+            value={v}
+            placeholder={placeholder}
+            style={{ width }}
+            onChange={(e) => setV(e.target.value)}
+            onBlur={commit}
+            onPressEnter={(e) => e.currentTarget.blur()}
+        />
+    );
+}
+
+/** A number cell of the parts table (amount or %): typed in place, saved when the field is left (or Enter). */
+function NumCell({ value, onSave, max, suffix, width = 96 }) {
+    const [v, setV] = useState(value);
+    useEffect(() => setV(value), [value]);
+    const commit = () => {
+        const n = v === null || v === undefined || v === '' ? 0 : Number(v);
+        if (Number.isFinite(n) && Math.abs(n - (Number(value) || 0)) > 0.004) onSave(n);
+        else setV(value);
+    };
+    return (
+        <InputNumber
+            size="small"
+            min={0}
+            max={max}
+            value={v}
+            suffix={suffix}
+            style={{ width }}
+            className="[&_input]:!text-center"
+            onChange={setV}
+            onBlur={commit}
+            onPressEnter={(e) => e.currentTarget.blur()}
+        />
+    );
+}
+
+const r2 = (n) => Math.round(n * 100) / 100;
+const IMT23_SHARE = 0.5; // IMT 23 = 50% deduction on that part
+
 /**
  * kind 'liability' = HANDLER ILA (the handler's assessment, seeded from AI ILA),
  * kind 'fla' = FLA (final loss assessment, seeded from the Handler ILA). Same screen.
@@ -149,39 +197,94 @@ export default function LiabilityAssessmentPage({ kind = 'liability' }) {
 
     const center = (value) => <span className="block text-center text-[12px] text-slate-800">{value}</span>;
     const money = (v) => center(formatINR(v));
+
+    // Every cell of a row is edited in the table itself (Handler ILA and FLA).
+    const patchPart = async (row, patch) => {
+        try {
+            setData(await api.patch(`${base}/parts/${row.id}`, patch));
+        } catch (err) {
+            message.error(errText(err));
+            api.get(base).then(setData).catch(() => {});
+        }
+    };
+    // Amount typed -> the row's % that gives it (the amounts themselves stay calculated).
+    const depPctFromAmount = (row, amount) => (row.partPrice ? r2(Math.min(100, (amount / row.partPrice) * 100)) : 0);
+    const depPctFromNet = (row, net) => {
+        if (!row.partPrice) return 0;
+        const beforeImt = row.imt23 ? net / (1 - IMT23_SHARE) : net;
+        return r2(Math.max(0, Math.min(100, ((row.partPrice - beforeImt) / row.partPrice) * 100)));
+    };
+    const gstPctFromAmount = (row, amount) => (row.netAmount ? r2(Math.min(100, (amount / row.netAmount) * 100)) : row.gstPct);
+
+    const textCol = (title, key, opts = {}) => ({
+        title: header(title),
+        dataIndex: key,
+        key,
+        align: opts.align ?? 'center',
+        render: (v, row) =>
+            canEdit ? (
+                <TextCell value={v} width={opts.width} placeholder={opts.placeholder} onSave={(next) => patchPart(row, { [key]: next })} />
+            ) : (
+                center(v || '--')
+            ),
+    });
+    const selectCol = (title, key, options, opts = {}) => ({
+        title: header(title),
+        dataIndex: key,
+        key,
+        align: 'center',
+        render: (v, row) =>
+            canEdit ? (
+                <Select size="small" value={v} options={options} style={{ width: opts.width ?? 110 }} onChange={(next) => patchPart(row, { [key]: next })} />
+            ) : opts.view ? (
+                opts.view(v)
+            ) : (
+                center(v)
+            ),
+    });
+    const numCol = (title, key, toPatch, opts = {}) => ({
+        title: header(title),
+        dataIndex: key,
+        key,
+        align: 'center',
+        render: (v, row) =>
+            canEdit ? (
+                <NumCell value={v} max={opts.max} suffix={opts.suffix} width={opts.width} onSave={(n) => patchPart(row, toPatch(row, n))} />
+            ) : opts.pct ? (
+                center(`${v}%`)
+            ) : (
+                money(v)
+            ),
+    });
+    const allowedTag = (value) => (
+        <span className={cn('inline-flex rounded-md px-3 py-1 text-[12px] font-medium', value === 'Allowed' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600')}>
+            {value}
+        </span>
+    );
+
     const columns = [
         { title: header('Sr.No'), dataIndex: 'srNo', key: 'srNo', align: 'center', render: center },
-        { title: header('Part Time'), dataIndex: 'part', key: 'part', render: (v) => <span className="text-[12px] text-slate-800">{v}</span> },
-        { title: header('Material'), dataIndex: 'material', key: 'material', align: 'center', render: center },
-        { title: header('Repair/Replace'), dataIndex: 'action', key: 'action', align: 'center', render: center },
-        {
-            title: header('Allowed/Disallowed'),
-            dataIndex: 'allowed',
-            key: 'allowed',
-            align: 'center',
-            render: (value) => (
-                <span className={cn('inline-flex rounded-md px-3 py-1 text-[12px] font-medium', value === 'Allowed' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600')}>
-                    {value}
-                </span>
-            ),
-        },
-        { title: header('Remarks'), dataIndex: 'remarks', key: 'remarks', align: 'center', render: (v) => center(v || '--') },
-        { title: header('HSN/SAC Code'), dataIndex: 'hsnCode', key: 'hsnCode', align: 'center', render: center },
-        { title: header('Part Price'), dataIndex: 'partPrice', key: 'partPrice', align: 'center', render: money },
-        { title: header('Dep%'), dataIndex: 'depreciationPct', key: 'depreciationPct', align: 'center', render: (v) => center(`${v}%`) },
-        { title: header('Dep Ammount'), dataIndex: 'depAmount', key: 'depAmount', align: 'center', render: money },
-        { title: header('Net Ammount'), dataIndex: 'netAmount', key: 'netAmount', align: 'center', render: money },
-        { title: header('GST%'), dataIndex: 'gstPct', key: 'gstPct', align: 'center', render: (v) => center(`${v}%`) },
-        { title: header('GST Ammount'), dataIndex: 'gstAmount', key: 'gstAmount', align: 'center', render: money },
-        { title: header('Remove & RFT'), dataIndex: 'removeRefit', key: 'removeRefit', align: 'center', render: money },
-        { title: header('Repair Labour'), dataIndex: 'repairLabour', key: 'repairLabour', align: 'center', render: money },
-        { title: header('Paint Labour'), dataIndex: 'paintLabour', key: 'paintLabour', align: 'center', render: money },
+        textCol('Part Time', 'part', { align: 'left', width: 150 }),
+        selectCol('Material', 'material', MATERIAL_OPTIONS, { width: 110 }),
+        selectCol('Repair/Replace', 'action', REPAIR_REPLACE_OPTIONS, { width: 100 }),
+        selectCol('Allowed/Disallowed', 'allowed', ALLOWED_OPTIONS, { width: 112, view: allowedTag }),
+        textCol('Remarks', 'remarks', { width: 130, placeholder: 'Remarks' }),
+        textCol('HSN/SAC Code', 'hsnCode', { width: 90 }),
+        numCol('Part Price', 'partPrice', (row, n) => ({ partPrice: n }), { width: 100 }),
+        numCol('Dep%', 'depreciationPct', (row, n) => ({ depreciationPct: n }), { pct: true, max: 100, suffix: '%', width: 80 }),
+        numCol('Dep Ammount', 'depAmount', (row, n) => ({ depreciationPct: depPctFromAmount(row, n) })),
+        numCol('Net Ammount', 'netAmount', (row, n) => ({ depreciationPct: depPctFromNet(row, n) })),
+        numCol('GST%', 'gstPct', (row, n) => ({ gstPct: n }), { pct: true, max: 100, suffix: '%', width: 80 }),
+        numCol('GST Ammount', 'gstAmount', (row, n) => ({ gstPct: gstPctFromAmount(row, n) })),
+        numCol('Remove & RFT', 'removeRefit', (row, n) => ({ removeRefit: n })),
+        numCol('Repair Labour', 'repairLabour', (row, n) => ({ repairLabour: n })),
+        numCol('Paint Labour', 'paintLabour', (row, n) => ({ paintLabour: n })),
         {
             title: header('Total Allowed'),
             dataIndex: 'totalAllowed',
             key: 'totalAllowed',
             align: 'center',
-            render: (v) => center(formatINR(v)),
+            render: (v) => <span className="block text-center text-[12px] font-semibold text-slate-900">{formatINR(v)}</span>,
         },
         {
             title: header('Action'),
@@ -189,7 +292,7 @@ export default function LiabilityAssessmentPage({ kind = 'liability' }) {
             fixed: 'right',
             render: (_, row) => (
                 <span className="flex items-center gap-3">
-                    <button type="button" aria-label={`Edit ${row.part}`} disabled={!canEdit} onClick={() => setEditing({ ...row })} className="text-[#1450d8] disabled:text-slate-300">
+                    <button type="button" aria-label={`Edit ${row.part}`} disabled={!canEdit} onClick={() => setEditing({ ...row, _dep0: row.depreciationPct, _gst0: row.gstPct })} className="text-[#1450d8] disabled:text-slate-300">
                         <EditOutlined />
                     </button>
                     <Popconfirm title={`Remove ${row.part}?`} okText="Remove" okButtonProps={{ danger: true }} disabled={!canEdit} onConfirm={() => removePart(row)}>
@@ -217,6 +320,10 @@ export default function LiabilityAssessmentPage({ kind = 'liability' }) {
                 await api.patch(`${base}/parts/${e.id}`, {
                     part: e.part, material: e.material, action: e.action, allowed: e.allowed, remarks: e.remarks ?? '',
                     partPrice: e.partPrice ?? 0, removeRefit: e.removeRefit, repairLabour: e.repairLabour, paintLabour: e.paintLabour, imt23: !!e.imt23,
+                    hsnCode: e.hsnCode,
+                    // Dep% / GST% only when changed here (else the standard rate keeps following the material)
+                    ...(e.depreciationPct !== e._dep0 ? { depreciationPct: e.depreciationPct } : {}),
+                    ...(e.gstPct !== e._gst0 ? { gstPct: e.gstPct } : {}),
                 })
             );
             setEditing(null);
@@ -368,7 +475,10 @@ export default function LiabilityAssessmentPage({ kind = 'liability' }) {
                                     ['action', 'Repair/Replace', REPAIR_REPLACE_OPTIONS],
                                     ['allowed', 'Allowed/Disallowed', ALLOWED_OPTIONS],
                                     ['remarks', 'Remarks', 'text'],
+                                    ['hsnCode', 'HSN/SAC Code', 'text'],
                                     ['partPrice', 'Part Price', 'number'],
+                                    ['depreciationPct', 'Dep %', 'number'],
+                                    ['gstPct', 'GST %', 'number'],
                                     ['removeRefit', 'Remove & RFT', 'number'],
                                     ['repairLabour', 'Repair Labour', 'number'],
                                     ['paintLabour', 'Paint Labour', 'number'],
